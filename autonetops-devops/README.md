@@ -141,6 +141,7 @@ docker compose -f autonetops-devops/docker/docker-compose.yml down
 ```bash
 make build      # build container image
 make run        # start local environment
+make -f autonetops-devops/Makefile test  # compile the app and run regression tests
 make tf-init    # initialize terraform
 make tf-plan    # preview terraform changes
 make k8s-apply  # apply Kubernetes manifests

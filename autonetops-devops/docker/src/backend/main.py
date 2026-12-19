@@ -26,19 +26,7 @@ def ensure_database() -> str:
     db_file.parent.mkdir(parents=True, exist_ok=True)
 
     with sqlite3.connect(str(db_file)) as connection:
-        connection.execute(
-            """
-            CREATE TABLE IF NOT EXISTS health_checks (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                checked_at TEXT NOT NULL
-            )
-            """
-        )
-        connection.execute(
-            "INSERT INTO health_checks (checked_at) VALUES (?)",
-            (datetime.now(timezone.utc).isoformat(),),
-        )
-        connection.commit()
+        connection.execute("SELECT 1")
 
     return str(db_file)
 

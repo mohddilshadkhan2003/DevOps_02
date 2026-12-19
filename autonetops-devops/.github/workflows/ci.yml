@@ -22,8 +22,7 @@ jobs:
           pip install -r autonetops-devops/docker/requirements.txt
 
       - name: Run validation
-        run: |
-          python -m compileall autonetops-devops/docker/src
+        run: make -f autonetops-devops/Makefile test
 
       - name: Build Docker image
         run: |

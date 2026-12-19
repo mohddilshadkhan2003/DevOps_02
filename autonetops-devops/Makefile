@@ -19,6 +19,7 @@ logs:
 
 test:
 	python -m compileall autonetops-devops/docker/src
+	python -m unittest discover -s autonetops-devops/tests -v
 
 tf-init:
 	terraform -chdir=autonetops-devops/terraform init

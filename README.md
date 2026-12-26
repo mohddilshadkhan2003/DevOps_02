@@ -1,180 +1,104 @@
-# AutoNetOps DevOps Starter Kit
+<div align="center">
 
-This repository is a clean DevOps starter package focused on containerization, automation, and deployment workflows.
+# AutoNetOps
 
-It is designed to help you understand how an application can be packaged, tested, containerized, and deployed in a professional environment using Docker, Kubernetes, Terraform, and GitHub Actions.
+### A practical, end-to-end DevOps starter for shipping a containerized service.
 
----
+[![CI](https://github.com/mohddilshadkhan2003/DevOps_02/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mohddilshadkhan2003/DevOps_02/actions/workflows/ci.yml)
+[![License](https://img.shields.io/github/license/mohddilshadkhan2003/DevOps_02?color=success)](LICENSE)
+![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 
-## Project purpose
+</div>
 
-This repo does not rely on a heavy custom backend service. Instead, it is intentionally lightweight and production-friendly so you can:
+Build, test, package, and deploy a lightweight Flask service with a focused toolchain: Docker Compose for local development, GitHub Actions for CI and image publishing, Kubernetes manifests for deployment, and Terraform examples for AWS infrastructure.
 
-- run the service locally with Docker Compose
-- build container images with Docker
-- deploy to Kubernetes
-- manage cloud resources with Terraform
-- automate CI/CD through GitHub Actions
+## What's inside
 
----
+| Capability | Tools |
+| --- | --- |
+| Application | Python 3.11, Flask, SQLite health checks |
+| Local development | Docker, Docker Compose, Make |
+| Continuous integration | GitHub Actions, unit tests, Docker build |
+| Container publishing | GitHub Container Registry (GHCR) |
+| Deployment and infrastructure | Kubernetes, Terraform, AWS |
 
-## Architecture overview
+## Delivery pipeline
 
 ```mermaid
-flowchart TD
-    A[Developer] --> B[GitHub Repository]
-    B --> C[GitHub Actions]
-    C --> D[Build Docker Image]
-    D --> E[Push to GHCR]
-    E --> F[Kubernetes Deployment]
-    G[Terraform] --> H[Cloud Infrastructure]
-    H --> F
+flowchart LR
+    dev[Developer] -->|push or pull request| ci[GitHub Actions CI]
+    ci --> tests[Tests]
+    tests --> image[Docker image build]
+    dev -->|push to main| publish[Publish workflow]
+    publish --> ghcr[GitHub Container Registry]
+    ghcr --> cluster[Kubernetes]
+    terraform[Terraform] --> aws[AWS infrastructure]
 ```
 
----
+## Get started
 
-## What you need to run this project
-
-Install these tools on your machine:
-
-- Git
-- Docker Desktop or Docker Engine
-- Docker Compose plugin
-- Make
-- Optional: kubectl for cluster deployment
-- Optional: Terraform for infra provisioning
-- Optional: AWS CLI / cloud credentials for Terraform
-
-### Recommended environment
-
-- OS: Windows 10/11, macOS, or Linux
-- CPU: 2 cores or more
-- RAM: 4 GB or more
-- Internet access for pulling Docker images
-
----
-
-## Local setup
-
-### 1. Clone the repository
+**Prerequisites:** Git, Docker with the Compose plugin, and Make.
 
 ```bash
 git clone https://github.com/mohddilshadkhan2003/DevOps_02.git
 cd DevOps_02
+make -f autonetops-devops/Makefile run
 ```
 
-### 2. Build the app image
+The service starts at [http://localhost:8000](http://localhost:8000). Check the readiness endpoint at [http://localhost:8000/health](http://localhost:8000/health).
+
+Stop the service with:
 
 ```bash
-make build
+make -f autonetops-devops/Makefile stop
 ```
 
-### 3. Run the service locally
+## Common tasks
 
-```bash
-make run
-```
+Run these commands from the repository root:
 
-Or directly:
+| Task | Command |
+| --- | --- |
+| Build the image | `make -f autonetops-devops/Makefile build` |
+| Start the local stack | `make -f autonetops-devops/Makefile run` |
+| Run tests | `make -f autonetops-devops/Makefile test` |
+| View service logs | `make -f autonetops-devops/Makefile logs` |
+| Initialize Terraform | `make -f autonetops-devops/Makefile tf-init` |
+| Preview Terraform changes | `make -f autonetops-devops/Makefile tf-plan` |
+| Apply Kubernetes manifests | `make -f autonetops-devops/Makefile k8s-apply` |
 
-```bash
-docker compose -f autonetops-devops/docker/docker-compose.yml up --build
-```
+Kubernetes and Terraform tasks require a configured cluster or cloud account. Review the manifests and Terraform variables before applying infrastructure changes.
 
-### 4. Access the service
-
-Open:
+## Repository layout
 
 ```text
-http://localhost:8000
+.
+├── .github/                 # GitHub Actions, issue, and pull request templates
+├── autonetops-devops/
+│   ├── docker/              # Flask app, Dockerfile, Compose configuration
+│   ├── k8s/                 # Kubernetes Deployment and Service
+│   ├── scripts/             # Deployment and publishing helpers
+│   ├── terraform/           # AWS infrastructure example
+│   ├── tests/               # Application tests
+│   └── Makefile             # Common development and deployment tasks
+├── .env.example
+└── README.md
 ```
 
-### 5. Stop the service
+## Configuration
+
+The Compose setup accepts `APP_ENV`, `APP_PORT`, `DATASTORE_URL`, and `COMPOSE_PROJECT_NAME`; defaults are documented in [`.env.example`](.env.example). For local development, override the port like this:
 
 ```bash
-docker compose -f autonetops-devops/docker/docker-compose.yml down
+APP_PORT=8080 make -f autonetops-devops/Makefile run
 ```
 
----
+## Contributing
 
-## Workflow diagram
+Issues and pull requests are welcome. See the [contribution guide](autonetops-devops/CONTRIBUTING.md) and [code of conduct](autonetops-devops/CODE_OF_CONDUCT.md) before contributing.
 
-```mermaid
-sequenceDiagram
-    participant Dev as Developer
-    participant Repo as GitHub Repo
-    participant CI as GitHub Actions
-    participant Reg as Image Registry
-    participant K8s as Kubernetes
+## License
 
-    Dev->>Repo: Push code / PR merge
-    Repo->>CI: Trigger workflow
-    CI->>CI: Validate and build image
-    CI->>Reg: Push container image
-    Reg->>K8s: Deploy updated image
-    K8s->>K8s: Roll out new version
-```
-
----
-
-## Common commands
-
-```bash
-make build
-make run
-make tf-init
-make tf-plan
-make k8s-apply
-```
-
----
-
-## Kubernetes deployment
-
-```bash
-kubectl apply -f autonetops-devops/k8s/
-```
-
-Check deployment health:
-
-```bash
-kubectl rollout status deployment/autonetops-backend
-```
-
----
-
-## Terraform usage
-
-```bash
-make tf-init
-make tf-plan
-```
-
-If cloud access is required, configure AWS credentials first:
-
-```bash
-export AWS_ACCESS_KEY_ID=your-key
-export AWS_SECRET_ACCESS_KEY=your-secret
-```
-
----
-
-## Important note
-
-This is not a traditional backend-heavy application repository. It is a DevOps deployment starter that focuses on the service lifecycle, deployment automation, and infrastructure workflows. The goal is a clean and professional operational setup.
-
----
-
-## Troubleshooting
-
-- If Docker does not start, verify Docker Desktop or the Docker service.
-- If port 8000 is already in use, change APP_PORT in your environment.
-- If Kubernetes deployment fails, check your kubeconfig and cluster access.
-- If Terraform fails, confirm your AWS credentials and run `terraform init` again.
-
----
-
-## Final takeaway
-
-This project is a strong, professional starting point for learning and demonstrating DevOps practices without adding unnecessary backend complexity.
+Distributed under the [MIT License](LICENSE).
 

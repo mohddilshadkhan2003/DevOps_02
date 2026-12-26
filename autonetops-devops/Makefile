@@ -9,13 +9,13 @@ build:
 	docker build -t $(IMAGE_TAG) ./autonetops-devops/docker
 
 run:
-	APP_ENV=$(APP_ENV) APP_PORT=$(APP_PORT) IMAGE_NAME=$(IMAGE_TAG) docker-compose -f autonetops-devops/docker/docker-compose.yml up --build
+	APP_ENV=$(APP_ENV) APP_PORT=$(APP_PORT) IMAGE_NAME=$(IMAGE_TAG) docker compose -f autonetops-devops/docker/docker-compose.yml up --build
 
 stop:
-	docker-compose -f autonetops-devops/docker/docker-compose.yml down
+	docker compose -f autonetops-devops/docker/docker-compose.yml down
 
 logs:
-	docker-compose -f autonetops-devops/docker/docker-compose.yml logs -f app
+	docker compose -f autonetops-devops/docker/docker-compose.yml logs -f app
 
 test:
 	python -m compileall autonetops-devops/docker/src

@@ -1,9 +1,13 @@
 name: CI
+
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   pull_request:
-    branches: [ main ]
+    branches: [main]
+
+permissions:
+  contents: read
 
 jobs:
   test-and-build:
@@ -14,7 +18,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: "3.11"
 
       - name: Install dependencies
         run: |
@@ -25,5 +29,4 @@ jobs:
         run: make -f autonetops-devops/Makefile test
 
       - name: Build Docker image
-        run: |
-          docker build -t autonetops/backend:ci autonetops-devops/docker
+        run: docker build -t autonetops/backend:ci autonetops-devops/docker
